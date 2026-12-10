@@ -1,11 +1,12 @@
 import express from "express";
-// import { Server } from "socket.io";
+import { Server } from "socket.io";
 import { createServer } from "http";
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 
 const app = express();
 const server = createServer(app);
+const io = new Server(server);
 const port = 3000;
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -13,6 +14,14 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 app.get('/', (req, res) => {
   res.sendFile(join(__dirname, 'index.html'));
 });
-app.listen(port, () => {
+
+io.on('connection', (socket) => {
+  console.log('a user connected');
+  socket.on('disconnect', () => {
+    console.log('user disconnected');
+  });
+});
+
+server.listen(port, () => {
     console.log(`LISTENING ON PORT ${port}`);
 })
